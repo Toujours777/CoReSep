@@ -1,0 +1,12 @@
+checkpoints:
+  encoder: checkpoints/CoReSep_Encoder.pt
+  cfm: checkpoints/CoReSep_CFM.pt
+  vocoder: checkpoints/Vocoder_Mel-16k.pt
+  # Original WavLM-Large. Needed to count speakers (infer.py without --n_spk)
+  # and to match SS outputs to references (evaluate_librimix.py).
+  teacher: checkpoints/WavLM-Large.pt
+
+sample_settings:
+  steps: 8
+  cfg_strength: 0.5
+  sway_sampling_coef: -1.0

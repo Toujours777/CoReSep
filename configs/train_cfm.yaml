@@ -1,0 +1,124 @@
+# CFM, 2-4 speakers. 100k steps on 4 x 48 GB GPUs: global batch 64 (batch_size is per GPU),
+# 32000 / 64 = 500 steps per epoch, 200 epochs.
+cfm_config:
+  dit_kwargs:
+    dim: 1024
+    mel_dim: 100
+    text_in_dim: 1024
+    text_dim: 512
+    depth: 16
+    heads: 16
+    ff_mult: 2
+    conv_layers: 4
+    text_mask_padding: True
+    qk_norm: null  # null | rms_norm
+    pe_attn_head: null
+    checkpoint_activations: False  # recompute activations and save memory for extra compute
+
+  mel_spec_kwargs:
+    target_sample_rate: 16000
+    n_mel_channels: 100
+    hop_length: 320
+    win_length: 1280
+    n_fft: 1280
+    mel_spec_type: vocos
+
+  odeint_kwargs: {method: euler}
+  sigma: 0.0
+  audio_drop_prob: 0.5
+  noisy_audio_drop_prob: 0.3
+  text_drop_prob: 0.3
+  cond_drop_prob: 0.2
+  frac_lengths_mask: [0.7, 1.0]
+  frac_lengths_mask_noisy: [0.5, 1.0]
+
+teacher_config:
+  wavlm_ckpt_path: checkpoints/WavLM-Large.pt
+  output_layer: 24
+
+encoder_config:
+  wavlm_ckpt_path: checkpoints/WavLM-Large.pt
+  output_layer: 24
+  load_pretrained: False
+  frozen: True
+  n_streams: 4
+
+encoder_ckpt: checkpoints/CoReSep_Encoder.pt  # or a model_XXX.tar of train_encoder.py
+
+cfm_ckpt: null  # optional warm start
+
+vocoder_config:
+  model_ckpt: checkpoints/Vocoder_Mel-16k.pt
+  frozen: True
+
+sample_settings:
+  steps: 8
+  cfg_strength: 0.5
+  sway_sampling_coef: -1.0
+
+optimizer:
+  lr: 2e-6
+
+scheduler:
+  warmup_steps: 10000
+  decay_until_step: 100000
+  max_lr: 2e-4
+  min_lr: 1e-6
+
+samplerate: 16000
+
+train_dataset:
+  librispeech_root: data/LibriSpeech
+  wham_noise_root: data/wham_noise
+  subset: ["train-clean-100", "train-clean-360", "train-other-500"]
+  noise_subset: tr
+  num_speakers: [2, 3, 4]
+  num_speakers_prob: [0.4, 0.3, 0.3]
+  k_max: 4
+  batch_level_n_active: True
+  sample_rate: 16000
+  seg_len: [4.0, 8.0]
+  enroll_len: 3.0
+  sir_range: [-5.0, 5.0]
+  add_noise_prob: 0.5
+  noise_snr_range: [-5.0, 10.0]
+  num_per_epoch: 32000
+  mode: train
+
+train_dataloader:
+  batch_size: 16
+  num_workers: 4
+  drop_last: True
+  pin_memory: True
+
+validation_dataset:
+  librispeech_root: data/LibriSpeech
+  wham_noise_root: data/wham_noise
+  subset: dev-clean
+  noise_subset: cv
+  num_speakers: [2, 3, 4]
+  k_max: 4
+  sample_rate: 16000
+  seg_len: 4.0
+  enroll_len: 3.0
+  sir_range: [-5.0, 5.0]
+  add_noise_prob: 0.5
+  noise_snr_range: [-5.0, 10.0]
+  num_per_epoch: 1000
+  mode: valid
+
+validation_dataloader:
+  batch_size: 1
+  num_workers: 4
+  drop_last: True
+  pin_memory: True
+
+trainer:
+  p_tse: 0.3
+  p_ss_known_k: 0.75
+  epochs: 200
+  save_checkpoint_interval: 10
+  clip_grad_norm_value: 1.0
+  exp_path: exp/cfm
+  resume: False
+  resume_datetime: null  # e.g. 2026-01-01-12h00m, the suffix of the run to resume

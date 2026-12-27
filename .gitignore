@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+# weights, data and outputs
+/checkpoints/
+/data/
+/exp/
+/output/
+/results/
+*.pt
+*.pth
+*.tar
+*.ckpt

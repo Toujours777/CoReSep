@@ -1,0 +1,9 @@
+torch==2.4.1
+torchaudio==2.4.1
+torchdiffeq==0.2.5
+x-transformers==2.9.2
+omegaconf==2.3.0
+numpy==1.23.5
+soundfile==0.12.1
+tqdm==4.67.1
+tensorboard==2.20.0

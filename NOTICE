@@ -1,0 +1,48 @@
+CoReSep
+This project is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It contains code from the projects below. The files were adapted for this
+project; each one carries a header with its origin.
+
+1. PASE / StuPASE
+   License: Apache License, Version 2.0 (LICENSE)
+   Copyright: Copyright 2025 Cisco Systems, Inc. and its affiliates
+   Source: https://github.com/cisco-open/pase
+   Files: train_encoder.py, train_cfm.py, models/wavlm/feature_extractor.py
+
+2. Microsoft WavLM
+   License: MIT License (licenses/LICENSE_wavlm)
+   Copyright: Copyright (c) 2021 Microsoft
+   Source: https://github.com/microsoft/unilm/tree/master/wavlm
+   Files: models/wavlm/WavLM.py, models/wavlm/modules.py
+
+3. SenSE
+   License: MIT License (licenses/LICENSE_sense)
+   Copyright: Copyright (c) 2025 ASLP-lab
+   Source: https://github.com/ASLP-lab/SenSE
+   Files: models/flow/cfm.py, models/flow/modules.py, models/flow/utils.py,
+          models/flow/backbones/dit.py
+
+4. WavTokenizer
+   License: MIT License (licenses/LICENSE_wavtokenizer)
+   Copyright: Copyright (c) 2024 jishengpeng
+   Source: https://github.com/jishengpeng/WavTokenizer
+   Files: models/vocoder/vocos/vocoder.py, models/vocoder/vocos/head.py
+
+5. SEtrain
+   License: MIT License (licenses/LICENSE_setrain)
+   Copyright: Copyright (c) 2025 Rong Xiaobin
+   Source: https://github.com/Xiaobin-Rong/SEtrain
+   Files: train_encoder.py, train_cfm.py (training loop, through PASE)
+
+6. NXAI xLSTM
+   License: Apache License, Version 2.0 (licenses/LICENSE_xlstm)
+   Copyright: Copyright (c) NXAI GmbH and its affiliates 2024
+   Source: https://github.com/NX-AI/xlstm
+   Files: utils/scheduler.py
+
+7. DeepLearning
+   License: MIT License (licenses/LICENSE_deeplearning)
+   Copyright: Copyright (c) 2022 KKKSQJ
+   Source: https://github.com/KKKSQJ/DeepLearning
+   Files: utils/distributed_utils.py

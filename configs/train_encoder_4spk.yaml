@@ -1,0 +1,84 @@
+# Encoder, 2-4 speakers. 100k steps on 4 x 48 GB GPUs: global batch 24 (batch_size is per GPU),
+# 12000 / 24 = 500 steps per epoch, 200 epochs.
+teacher_config:
+  wavlm_ckpt_path: checkpoints/WavLM-Large.pt
+  output_layer: 24
+
+student_config:
+  wavlm_ckpt_path: checkpoints/WavLM-Large.pt
+  output_layer: 24
+  load_pretrained: True
+  frozen: False
+  n_streams: 4
+
+student_ckpt: null  # set to the last model_XXX.tar of train_encoder_3spk.yaml
+
+vocoder_config:
+  model_ckpt: null  # optional vocoder for WavLM layer-24 features; writes validation samples
+
+optimizer:
+  lr: 2e-6
+
+scheduler:
+  warmup_steps: 8000
+  decay_until_step: 100000
+  max_lr: 3e-5
+  min_lr: 1e-6
+
+samplerate: 16000
+
+train_dataset:
+  librispeech_root: data/LibriSpeech
+  wham_noise_root: data/wham_noise
+  subset: ["train-clean-100", "train-clean-360", "train-other-500"]
+  noise_subset: tr
+  num_speakers: [2, 3, 4]
+  num_speakers_prob: [0.4, 0.4, 0.2]
+  k_max: 4
+  batch_level_n_active: True
+  sample_rate: 16000
+  seg_len: [4.0, 8.0]
+  enroll_len: 3.0
+  sir_range: [-5.0, 5.0]
+  add_noise_prob: 0.5
+  noise_snr_range: [-5.0, 10.0]
+  num_per_epoch: 12000
+  mode: train
+
+train_dataloader:
+  batch_size: 6
+  num_workers: 4
+  drop_last: True
+  pin_memory: True
+
+validation_dataset:
+  librispeech_root: data/LibriSpeech
+  wham_noise_root: data/wham_noise
+  subset: dev-clean
+  noise_subset: cv
+  num_speakers: [2, 3, 4]
+  k_max: 4
+  sample_rate: 16000
+  seg_len: 4.0
+  enroll_len: 3.0
+  sir_range: [-5.0, 5.0]
+  add_noise_prob: 0.5
+  noise_snr_range: [-5.0, 10.0]
+  num_per_epoch: 1000
+  mode: valid
+
+validation_dataloader:
+  batch_size: 1
+  num_workers: 4
+  drop_last: True
+  pin_memory: True
+
+trainer:
+  p_tse: 0.2
+  p_ss_known_k: 0.75
+  epochs: 200
+  save_checkpoint_interval: 10
+  clip_grad_norm_value: 1.0
+  exp_path: exp/encoder_4spk
+  resume: False
+  resume_datetime: null  # e.g. 2026-01-01-12h00m, the suffix of the run to resume
